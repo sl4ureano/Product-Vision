@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Identificador de Produtos</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+<style>
+:root{--bg:#07111f;--card:#0d1c31;--card2:#132844;--line:#ffffff18;--text:#edf7ff;--muted:#9eb6ca;--ok:#32d98b;--bad:#ff6076;--warn:#ffd166;--blue:#56c7ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#18456d,#07111f 42%,#02050a);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}header{height:72px;padding:16px 24px;background:#06101dcc;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-size:22px}.sub{font-size:13px;color:var(--muted);margin-top:4px}.tag{font-weight:900;font-size:12px;color:#001722;background:linear-gradient(135deg,#62d6ff,#9cffd5);padding:8px 12px;border-radius:999px}main{max-width:1440px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1.25fr .75fr;gap:18px}.card{background:linear-gradient(180deg,#10233bea,#081827f7);border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 70px #0008;overflow:hidden}.card h2{font-size:16px;margin:0;padding:15px 18px;border-bottom:1px solid var(--line)}.body{padding:16px 18px}.stage{position:relative;aspect-ratio:16/9;border-radius:18px;background:#02060c;overflow:hidden;border:1px solid var(--line)}video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#overlay{z-index:2}.box{position:absolute;z-index:3;left:34%;top:14%;width:32%;height:72%;border:4px solid var(--warn);background:#ffd16614;box-shadow:0 0 0 999px #0005;border-radius:18px;pointer-events:none}.box:before{content:'coloque UM produto grande aqui';position:absolute;left:0;top:-38px;background:var(--warn);color:#1b1200;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:950;white-space:nowrap}.hud{position:absolute;z-index:4;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap}.pill{background:#03101dbd;border:1px solid #ffffff22;border-radius:999px;padding:8px 11px;font-size:12px;color:#e7f7ff}.pill.ok{border-color:#32d98b99;color:#baffdf}.pill.bad{border-color:#ff607699;color:#ffcdd4}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.btn{border:0;border-radius:14px;padding:12px 12px;background:linear-gradient(135deg,#1b87ff,#51d5ff);font-weight:950;color:#001621;cursor:pointer}.btn.secondary{background:#142942;color:#e8f6ff;border:1px solid #ffffff1d}.btn.warn{background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#231500}.btn.bad{background:linear-gradient(135deg,#ff6076,#ff91a4);color:#250008}.alert{background:#ffd16618;border:1px solid #ffd16655;color:#ffe8b0;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.45;margin-top:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.product{border:1px solid #ffffff1a;background:#ffffff08;border-radius:18px;padding:14px}.product.active{border-color:#32d98baa;box-shadow:0 0 0 2px #32d98b22}.product h3{margin:0 0 6px;font-size:18px}.mini{font-size:12px;color:var(--muted);line-height:1.45}.thumbs{margin-top:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.thumbs canvas{position:static;width:100%;height:58px;border-radius:9px;border:1px solid #ffffff18;object-fit:cover;background:#06101d}.result{display:grid;place-items:center;min-height:230px;text-align:center;border-radius:20px;background:#06101c;border:1px solid #ffffff15}.result .name{font-size:32px;font-weight:1000;line-height:1.15;max-width:92%;margin:auto}.result .conf{font-size:20px;color:#bdefff;margin-top:8px}.meter{height:13px;background:#071321;border-radius:999px;overflow:hidden;margin-top:16px;width:100%}.meter b{display:block;height:100%;background:linear-gradient(90deg,#ff6076,#ffd166,#32d98b);width:0}.status{padding:12px 14px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff12}.log{height:260px;overflow:auto;background:#030a13;border:1px solid #ffffff12;border-radius:14px;padding:10px;font:12px ui-monospace,Menlo,monospace;color:#bdd5ea}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.select{background:#0b1b2d;color:#e9f6ff;border:1px solid #ffffff22;border-radius:12px;padding:10px}.bigHelp{font-size:13px;color:#c8def0;line-height:1.55}.smallScore{display:grid;gap:10px}.scoreLine{display:grid;grid-template-columns:90px 1fr 48px;gap:8px;align-items:center}.bar{height:9px;background:#06101d;border-radius:999px;overflow:hidden}.bar b{display:block;height:100%;background:var(--blue);width:0}@media(max-width:980px){main{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.result .name{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div><h1>Identificador de Produtos</h1></header>
+<main>
+<section class="card"><h2>Webcam</h2><div class="body">
+  <div class="stage"><video id="video" playsinline muted></video><canvas id="work"></canvas><canvas id="overlay"></canvas><div class="box" id="box"></div><div class="hud"><span class="pill" id="camPill">webcam desligada</span><span class="pill" id="modelPill">IA carregando...</span><span class="pill" id="testPill">teste parado</span></div></div>
+  <div class="alert"><b>Fluxo:</b> a <b>caixa amarela aparece só no cadastro/treino</b>. Depois, ao clicar em <b>Iniciar identificação</b>, ela some e o sistema faz uma <b>varredura otimizada no ambiente inteiro</b>, permitindo encontrar <b>adoçante e leite em pó ao mesmo tempo, sem duplicar o mesmo SKU</b>.</div>
+  <div class="controls">
+    <button class="btn" id="startCam">Ligar webcam</button>
+    <button class="btn secondary" id="addSweetener">Capturar adoçante</button>
+    <button class="btn secondary" id="addMilk">Capturar leite em pó</button>
+    <button class="btn warn" id="startTest">Iniciar identificação</button>
+    <button class="btn secondary" id="pauseTest">Pausar</button>
+    <button class="btn secondary" id="saveData">Salvar treino</button>
+    <button class="btn secondary" id="loadData">Carregar treino</button>
+    <button class="btn bad" id="clearData">Limpar tudo</button>
+  </div>
+</div></section>
+<aside class="card"><h2>Resultado ao vivo</h2><div class="body">
+  <div class="result"><div><div class="name" id="resultName">—</div><div class="conf" id="resultConf">cadastre os produtos</div><div class="meter"><b id="meter"></b></div></div></div>
+  <div class="smallScore" style="margin-top:14px">
+    <div class="scoreLine"><span>Adoçante</span><div class="bar"><b id="barSweetener"></b></div><b id="txtSweetener">0%</b></div>
+    <div class="scoreLine"><span>Leite pó</span><div class="bar"><b id="barMilk"></b></div><b id="txtMilk">0%</b></div>
+  </div>
+  <div class="alert"><b>Dica de teste:</b> para cadastrar, mostre o produto ocupando quase toda a caixa amarela. Para identificar, coloque o produto em qualquer ponto da imagem. Funciona melhor com o objeto visível, de frente e sem ficar muito pequeno.</div>
+</div></aside>
+<section class="card"><h2>Produtos cadastrados</h2><div class="body grid2">
+  <div class="product" id="cardSweetener"><h3>Adoçante</h3><div class="mini"><span id="countSweetener">0</span> amostras capturadas</div><div class="thumbs" id="thumbsSweetener"></div></div>
+  <div class="product" id="cardMilk"><h3>Leite em pó</h3><div class="mini"><span id="countMilk">0</span> amostras capturadas</div><div class="thumbs" id="thumbsMilk"></div></div>
+</div></section>
+<section class="card"><h2>Eventos</h2><div class="body"><div class="log" id="log"></div></div></section>
+</main>
+<script>
+const video=document.getElementById('video');
+const work=document.getElementById('work');
+const overlay=document.getElementById('overlay');
+const wctx=work.getContext('2d',{willReadFrequently:true});
+const octx=overlay.getContext('2d');
+let model=null, stream=null, running=false, last=0;
+let detections=[];
+let scanWindows=[];
+let busyClassify=false;
+const DETECT_CFG={minConf:48,nms:0.34,maxPerSku:2};
+const data={sweetener:{name:'Adoçante',embeds:[],thumbs:[]}, milk:{name:'Leite em pó',embeds:[],thumbs:[]}};
+function log(msg){const el=document.getElementById('log');el.innerHTML=`<div>${new Date().toLocaleTimeString('pt-BR')} · ${msg}</div>`+el.innerHTML;}
+function pill(id,txt,cls=''){const el=document.getElementById(id);el.textContent=txt;el.className='pill '+cls;}
+function cropRect(){return {x:work.width*.34,y:work.height*.14,w:work.width*.32,h:work.height*.72};}
+function drawFrame(){if(!video.videoWidth)return;work.width=overlay.width=video.videoWidth;work.height=overlay.height=video.videoHeight;wctx.drawImage(video,0,0,work.width,work.height);}
+function cropCanvas(){drawFrame();const r=cropRect();return makePatch(r.x,r.y,r.w,r.h);}
+function makePatch(x,y,w,h){const c=document.createElement('canvas');c.width=224;c.height=224;c.getContext('2d').drawImage(work,x,y,w,h,0,0,224,224);return c;}
+
+function makeScanWindows(){
+  const W=work.width,H=work.height;if(!W||!H)return [];
+  const windows=[];
+  const base=Math.min(W,H);
+  // Janelas menores + médias. O produto pode estar longe na prateleira.
+  const sizes=[.12,.16,.21,.27,.34,.43].map(v=>Math.round(base*v));
+  const ratios=[1,.72,1.38,.55,1.8];
+  for(const size of sizes){
+    for(const ratio of ratios){
+      const ww=Math.round(size*ratio), hh=size;
+      if(ww<48||hh<48||ww>W||hh>H)continue;
+      const stepX=Math.max(28,Math.round(ww*.34));
+      const stepY=Math.max(28,Math.round(hh*.34));
+      for(let y=0;y<=H-hh;y+=stepY){
+        for(let x=0;x<=W-ww;x+=stepX){windows.push({x,y,w:ww,h:hh});}
+      }
+    }
+  }
+  // Prioriza região central/baixa, mas sem ignorar o resto.
+  return windows.sort((a,b)=>{
+    const ca=Math.abs((a.x+a.w/2)-W*.55)+Math.abs((a.y+a.h/2)-H*.55);
+    const cb=Math.abs((b.x+b.w/2)-W*.55)+Math.abs((b.y+b.h/2)-H*.55);
+    return ca-cb;
+  }).slice(0,520);
+}
+function iou(a,b){
+  const x1=Math.max(a.x,b.x),y1=Math.max(a.y,b.y),x2=Math.min(a.x+a.w,b.x+b.w),y2=Math.min(a.y+a.h,b.y+b.h);
+  const inter=Math.max(0,x2-x1)*Math.max(0,y2-y1);
+  const uni=a.w*a.h+b.w*b.h-inter;
+  return uni?inter/uni:0;
+}
+function nms(cands){
+  const kept=[];
+  for(const c of cands.sort((a,b)=>b.conf-a.conf)){
+    if(kept.every(k=>iou(k.rect,c.rect)<DETECT_CFG.nms))kept.push(c);
+    if(kept.length>=DETECT_CFG.maxPerSku)break;
+  }
+  return kept;
+}
+
+function embed(c){return tf.tidy(()=>{
+  const a=model.infer(c,true);
+  const arr=a.dataSync();
+  let n=0;for(let i=0;i<arr.length;i++)n+=arr[i]*arr[i];n=Math.sqrt(n)||1;
+  return Array.from(arr,v=>v/n);
+});}
+function cos(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;}
+function avgScore(e,arr){if(!arr.length)return 0;const vals=arr.map(x=>cos(e,x)).sort((a,b)=>b-a).slice(0,7);return vals.reduce((a,b)=>a+b,0)/vals.length;}
+
+function makeScanWindowsFast(){
+  const W=work.width,H=work.height;if(!W||!H)return [];
+  const windows=[];
+  // Busca em poucos tamanhos de objeto. Isso é MUITO mais rápido que varrer milhares de caixas.
+  const heights=[Math.round(H*.22),Math.round(H*.30),Math.round(H*.40),Math.round(H*.52)];
+  const ratios=[.55,.75,.95,1.18];
+  for(const hh of heights){
+    for(const ratio of ratios){
+      const ww=Math.round(hh*ratio);
+      if(ww<50||hh<60||ww>W*.75||hh>H*.85)continue;
+      const stepX=Math.max(48,Math.round(ww*.58));
+      const stepY=Math.max(48,Math.round(hh*.58));
+      for(let y=0;y<=H-hh;y+=stepY){
+        for(let x=0;x<=W-ww;x+=stepX){windows.push({x,y,w:ww,h:hh});}
+      }
+    }
+  }
+  // prioriza região central/inferior, mas mantém quadro todo
+  windows.sort((a,b)=>{
+    const da=Math.abs((a.x+a.w/2)-W*.52)+Math.abs((a.y+a.h/2)-H*.55);
+    const db=Math.abs((b.x+b.w/2)-W*.52)+Math.abs((b.y+b.h/2)-H*.55);
+    return da-db;
+  });
+  return windows.slice(0,180);
+}
+
+function embedBatch(rects){
+  const tmp=document.createElement('canvas');tmp.width=224;tmp.height=224;const tctx=tmp.getContext('2d',{willReadFrequently:true});
+  return tf.tidy(()=>{
+    const tensors=[];
+    for(const r of rects){
+      tctx.clearRect(0,0,224,224);
+      tctx.drawImage(work,r.x,r.y,r.w,r.h,0,0,224,224);
+      tensors.push(tf.browser.fromPixels(tmp));
+    }
+    const batch=tf.stack(tensors);
+    const out=model.infer(batch,true);
+    const arr=out.arraySync();
+    return arr.map(v=>{let n=0;for(let i=0;i<v.length;i++)n+=v[i]*v[i];n=Math.sqrt(n)||1;return v.map(x=>x/n);});
+  });
+}
+
+async function classifyWholeFrame(){
+  if(busyClassify)return; busyClassify=true;
+  try{
+    if(data.sweetener.embeds.length<3||data.milk.embeds.length<3){updateResult([],0,0);busyClassify=false;return;}
+    scanWindows=makeScanWindowsFast();
+    let bestSweet={id:'sweetener',name:data.sweetener.name,score:0,otherScore:0,conf:0,rect:null};
+    let bestMilk={id:'milk',name:data.milk.name,score:0,otherScore:0,conf:0,rect:null};
+    let bestSweetScore=0,bestMilkScore=0;
+
+    const chunk=28;
+    for(let i=0;i<scanWindows.length;i+=chunk){
+      const rects=scanWindows.slice(i,i+chunk);
+      const embeds=embedBatch(rects);
+      for(let j=0;j<rects.length;j++){
+        const e=embeds[j];
+        const sSweet=avgScore(e,data.sweetener.embeds);
+        const sMilk=avgScore(e,data.milk.embeds);
+        bestSweetScore=Math.max(bestSweetScore,sSweet);
+        bestMilkScore=Math.max(bestMilkScore,sMilk);
+        const sweetMargin=sSweet-sMilk;
+        const milkMargin=sMilk-sSweet;
+        const sweetConf=Math.round(Math.max(0,Math.min(99,(sSweet-.55)*170 + sweetMargin*95)));
+        const milkConf=Math.round(Math.max(0,Math.min(99,(sMilk-.55)*170 + milkMargin*95)));
+        if(sSweet>.575 && sweetConf>bestSweet.conf){bestSweet={id:'sweetener',name:data.sweetener.name,score:sSweet,otherScore:sMilk,conf:sweetConf,rect:rects[j]};}
+        if(sMilk>.575 && milkConf>bestMilk.conf){bestMilk={id:'milk',name:data.milk.name,score:sMilk,otherScore:sSweet,conf:milkConf,rect:rects[j]};}
+      }
+      // cede tempo para não travar a webcam
+      if(i+chunk<scanWindows.length) await tf.nextFrame();
+    }
+
+    let finalDetections=[];
+    // Um melhor resultado por SKU. Assim não aparecem dois “Leite em pó”.
+    if(bestSweet.rect && bestSweet.conf>=42) finalDetections.push(bestSweet);
+    if(bestMilk.rect && bestMilk.conf>=42) finalDetections.push(bestMilk);
+    // Se os dois SKUs caírem praticamente na mesma caixa, mantém só o mais forte.
+    if(finalDetections.length===2 && iou(finalDetections[0].rect,finalDetections[1].rect)>.55){
+      finalDetections=finalDetections.sort((a,b)=>b.conf-a.conf).slice(0,1);
+    }
+    finalDetections.sort((a,b)=>b.conf-a.conf);
+    detections=finalDetections;
+    updateResult(finalDetections,bestSweetScore,bestMilkScore);
+  }catch(e){console.error(e);log('Erro na identificação: '+e.message);}
+  busyClassify=false;
+}
+
+function updateResult(listOrName,s1=0,s2=0){
+  let list=Array.isArray(listOrName)?listOrName:[];
+  const names=list.map(d=>`${d.name} ${d.conf}%`);
+  const nameText=names.length?names.join(' + '):(data.sweetener.embeds.length&&data.milk.embeds.length?'Nenhum produto':'—');
+  const confText=names.length?`${list.length} produto(s) encontrado(s)`:'sem confiança suficiente';
+  const maxConf=list.reduce((m,d)=>Math.max(m,d.conf),0);
+  document.getElementById('resultName').textContent=nameText;
+  document.getElementById('resultConf').textContent=confText;
+  document.getElementById('meter').style.width=maxConf+'%';
+  const ps=Math.round(Math.max(0,Math.min(1,s1))*100), pm=Math.round(Math.max(0,Math.min(1,s2))*100);
+  document.getElementById('barSweetener').style.width=ps+'%';
+  document.getElementById('barMilk').style.width=pm+'%';
+  document.getElementById('txtSweetener').textContent=ps+'%';
+  document.getElementById('txtMilk').textContent=pm+'%';
+  document.getElementById('cardSweetener').classList.toggle('active',list.some(d=>d.id==='sweetener'));
+  document.getElementById('cardMilk').classList.toggle('active',list.some(d=>d.id==='milk'));
+}
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'environment'},audio:false});video.srcObject=stream;await video.play();drawFrame();pill('camPill','webcam ligada','ok');log('Webcam ligada.');}catch(e){pill('camPill','erro webcam','bad');alert('Erro ao ligar webcam: '+e.message);}}
+async function addSample(id){if(!model)return alert('Aguarde carregar a IA.');if(!video.videoWidth)return alert('Ligue a webcam primeiro.');const c=cropCanvas();const e=embed(c);data[id].embeds.push(e);data[id].thumbs.push(c.toDataURL('image/jpeg',.82));renderSamples();log(`Amostra capturada para ${data[id].name}. Total: ${data[id].embeds.length}.`);}
+function renderSamples(){document.getElementById('countSweetener').textContent=data.sweetener.embeds.length;document.getElementById('countMilk').textContent=data.milk.embeds.length;renderThumbs('sweetener','thumbsSweetener');renderThumbs('milk','thumbsMilk');}
+function renderThumbs(id,elid){const el=document.getElementById(elid);el.innerHTML='';data[id].thumbs.slice(-10).forEach(src=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=224;c.height=224;c.getContext('2d').drawImage(img,0,0,224,224);el.appendChild(c)};img.src=src;});}
+function loop(ts){if(video.readyState>=2){drawFrame();octx.clearRect(0,0,overlay.width,overlay.height);const r=cropRect();
+  // Caixa amarela: apenas cadastro/treino. Some no modo identificação.
+  const trainingBox=document.getElementById('box');
+  if(trainingBox) trainingBox.style.display = running ? 'none' : 'block';
+  if(running){
+    octx.save();octx.font='18px system-ui,Segoe UI,Arial';octx.lineWidth=3;
+    detections.forEach(d=>{const rr=d.rect;octx.strokeStyle=d.id==='sweetener'?'#32d98b':'#56c7ff';octx.fillStyle='#06101dcc';octx.strokeRect(rr.x,rr.y,rr.w,rr.h);const label=`${d.name} ${d.conf}%`;const tw=octx.measureText(label).width+18;octx.fillRect(rr.x,Math.max(0,rr.y-32),tw,30);octx.fillStyle='#dfffee';octx.fillText(label,rr.x+9,Math.max(22,rr.y-10));});
+    octx.restore();
+    if(ts-last>420){last=ts;classifyWholeFrame();}
+  }
+}requestAnimationFrame(loop);}
+function startTest(){if(data.sweetener.embeds.length<3||data.milk.embeds.length<3)return alert('Cadastre pelo menos 3 amostras de cada produto. Melhor: 15 a 30 de cada.');detections=[];running=true;const trainingBox=document.getElementById('box');if(trainingBox)trainingBox.style.display='none';pill('testPill','identificando múltiplos produtos','ok');log('Identificação no ambiente inteiro iniciada. Caixa amarela ocultada.');}
+function pauseTest(){running=false;detections=[];const trainingBox=document.getElementById('box');if(trainingBox)trainingBox.style.display='block';pill('testPill','teste pausado');log('Identificação pausada.');}
+function clearData(){if(!confirm('Limpar todas as amostras?'))return;data.sweetener.embeds=[];data.sweetener.thumbs=[];data.milk.embeds=[];data.milk.thumbs=[];renderSamples();updateResult([],0,0);localStorage.removeItem('produtoVisionTraining');log('Treino limpo.');}
+function saveData(){localStorage.setItem('produtoVisionTraining',JSON.stringify({sweetener:data.sweetener,milk:data.milk}));log('Treino salvo no navegador.');}
+async function loadData(){const raw=localStorage.getItem('produtoVisionTraining');if(!raw)return alert('Não há treino salvo neste navegador.');const saved=JSON.parse(raw);for(const id of ['sweetener','milk']){data[id].thumbs=saved[id].thumbs||[];data[id].embeds=[];for(const src of data[id].thumbs){const img=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.src=src;});const c=document.createElement('canvas');c.width=224;c.height=224;c.getContext('2d').drawImage(img,0,0,224,224);data[id].embeds.push(embed(c));}}
+renderSamples();log('Treino carregado do navegador.');}
+async function boot(){try{model=await mobilenet.load({version:2,alpha:1.0});pill('modelPill','IA pronta','ok');log('Modelo MobileNet carregado.');}catch(e){pill('modelPill','erro IA','bad');log('Erro ao carregar IA: '+e.message);}requestAnimationFrame(loop);}
+document.getElementById('startCam').onclick=startCamera;document.getElementById('addSweetener').onclick=()=>addSample('sweetener');document.getElementById('addMilk').onclick=()=>addSample('milk');document.getElementById('startTest').onclick=startTest;document.getElementById('pauseTest').onclick=pauseTest;document.getElementById('clearData').onclick=clearData;document.getElementById('saveData').onclick=saveData;document.getElementById('loadData').onclick=loadData;renderSamples();boot();
+</script>
+</body>
+</html>
